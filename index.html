@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mattress Objection Handler | Sales Floor Tool</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    h1 { 
+      text-align: center; 
+      margin-bottom: 8px;
+      font-size: 1.8rem;
+    }
+    .subtitle { 
+      text-align: center; 
+      color: #888; 
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+    .category { margin-bottom: 16px; }
+    .category-header {
+      background: #2d3748;
+      padding: 14px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: background 0.2s;
+    }
+    .category-header:hover { background: #3d4a5c; }
+    .category-header .icon { font-size: 1.4rem; }
+    .category-header .arrow { transition: transform 0.2s; }
+    .category.open .arrow { transform: rotate(180deg); }
+    .responses { 
+      display: none; 
+      padding: 16px;
+      background: #232b3a;
+      border-radius: 0 0 12px 12px;
+      margin-top: -12px;
+      padding-top: 20px;
+    }
+    .category.open .responses { display: block; }
+    .objection {
+      background: #2a3447;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .objection-title {
+      color: #f6ad55;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .response {
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      border-left: 3px solid #48bb78;
+    }
+    .response:last-child { margin-bottom: 0; }
+    .copy-btn {
+      background: #4299e1;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .copy-btn:hover { background: #3182ce; }
+    .copied { background: #48bb78 !important; }
+    .search-box {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      background: #2d3748;
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+    .search-box::placeholder { color: #888; }
+    .search-box:focus { outline: 2px solid #4299e1; }
+    .tip {
+      text-align: center;
+      color: #666;
+      font-size: 0.8rem;
+      margin-top: 20px;
+      padding: 12px;
+      background: #1a202c;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛏️ Objection Handler</h1>
+    <p class="subtitle">Quick rebuttals that close deals</p>
+    
+    <input type="text" class="search-box" placeholder="Search objections..." id="search" oninput="filterResponses()">
+    
+    <div id="categories"></div>
+    
+    <div class="tip">💡 Tap a category to expand • Copy responses to use on the floor</div>
+  </div>
+
+  <script>
+    const objections = {
+      "💰 Price": [
+        {
+          objection: "It's too expensive",
+          responses: [
+            "I hear you — price matters. Let me ask: what's keeping you from getting the best sleep of your life? Sometimes the real cost is not sleeping well for the next 10 years.",
+            "We have financing as low as $0 down and $39/month. You can't put a price on better sleep.",
+            "This is an investment in your health. Poor sleep costs people in doctor bills, missed work, and lost productivity."
+          ]
+        },
+        {
+          objection: "I found it cheaper elsewhere",
+          responses: [
+            "Mattress Firm price matches — bring us the competitor's price and we'll beat it.",
+            "Make sure you're comparing identical models. Those online-only brands don't include delivery, setup, and removal of your old mattress."
+          ]
+        }
+      ],
+      "⏰ Timing": [
+        {
+          objection: "I need to think about it",
+          responses: [
+            "Totally understand. What specific part would you like to think about?",
+            "Take your time. But remind me — what's keeping you from sleeping better tonight?",
+            "There's no pressure. But mattresses are like shoes — you really need to try them. What's your main concern?"
+          ]
+        },
+        {
+          objection: "I'll come back later",
+          responses: [
+            "I'll hold this price for you today. These promotions change weekly.",
+            "Our best sellers often sell out. Can I put your name on the last one in stock?"
+          ]
+        }
+      ],
+      "👫 Spouse/Partner": [
+        {
+          objection: "I need to talk to my spouse",
+          responses: [
+            "Smart move — this is a big decision. What questions should I write down for when you two discuss it?",
+            "Would it help if I explained the options to both of you? I can do a quick video call.",
+            "What does your partner care most about in a mattress?"
+          ]
+        },
+        {
+          objection: "My spouse wasn't at the store",
+          responses: [
+            "No problem — we have a 100-night risk-free trial. She can sleep on it and if it's not right, we exchange it."
+          ]
+        }
+      ],
+      "🆚 Competition": [
+        {
+          objection: "What about Purple/Sleep Number/Casper?",
+          responses: [
+            "They're good brands. What specifically did you like about them?",
+            "We carry those too — but we also have exclusive brands you can't find elsewhere. Want me to show you the difference?",
+            "Those are mostly online-only. With us, you get white-glove delivery and forever support."
+          ]
+        }
+      ],
+      "❓ Need More Info": [
+        {
+          objection: "I don't know what I want",
+          responses: [
+            "That's why I'm here. Tell me about your current sleep — any back pain, hot sleeping, partner disturbance?",
+            "Let's start simple: do you prefer firm or soft? I'll guide you through finding your perfect match."
+          ]
+        }
+      ]
+    };
+
+    function renderCategories(filter = '') {
+      const container = document.getElementById('categories');
+      container.innerHTML = '';
+      
+      const filterLower = filter.toLowerCase();
+      
+      Object.entries(objections).forEach(([category, items]) => {
+        const filteredItems = filter ? items.filter(item => 
+          item.objection.toLowerCase().includes(filterLower) ||
+          item.responses.some(r => r.toLowerCase().includes(filterLower))
+        ) : items;
+        
+        if (filteredItems.length === 0) return;
+        
+        const catDiv = document.createElement('div');
+        catDiv.className = 'category';
+        catDiv.innerHTML = `
+          <div class="category-header" onclick="toggleCategory(this)">
+            <span class="icon">${category.split(' ')[0]}</span>
+            <span>${category.split(' ').slice(1).join(' ')}</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="responses">
+            ${filteredItems.map(item => `
+              <div class="objection">
+                <div class="objection-title">"${item.objection}"</div>
+                ${item.responses.map((r, i) => `
+                  <div class="response">${r}</div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(catDiv);
+      });
+    }
+
+    function toggleCategory(header) {
+      header.parentElement.classList.toggle('open');
+    }
+
+    function filterResponses() {
+      const search = document.getElementById('search').value;
+      renderCategories(search);
+    }
+
+    renderCategories();
+  </script>
+</body>
+</html>
